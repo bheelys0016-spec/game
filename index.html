@@ -1847,11 +1847,19 @@ let lt=performance.now(),pf=lt,slow=16; // เครื่องช้าจะ�
 
 function frame(now){requestAnimationFrame(frame); // จองเฟรมถัดไปก่อน ถ้าเฟรมนี้พลาดเกมจะไม่ค้าง
   const dt=Math.min(.033,(now-lt)/1000);lt=now;tick(dt);padDraw();slow+=((now-pf)-slow)*.03;pf=now;if(slow>26&&slow<200&&G.mode==='play'&&!lowQ){lowQ=true;fit()}}
+// ภาพฉากวาดเก็บไว้ในหน่วยความจำการ์ดจอ เบราว์เซอร์อาจล้างทิ้งได้ (แรมการ์ดจอเต็ม ไดรเวอร์รีเซ็ต พักเครื่อง)
+// ถ้าหายจะวาดใหม่ทั้งหมด และทุกเฟรมปูพื้นทึบก่อนเสมอ ภาพจึงไม่ลากเป็นทาง
+let artT=0,artBad=false,probe=null;
+const artLost=c=>{try{const q=c&&c.getContext('2d');return!!(q&&q.isContextLost&&q.isContextLost())}catch(e){return false}};
+function artOk(){if(!skyC||!floorC)return true;const now=performance.now();if(artLost(skyC)||artLost(floorC)){artBad=true;return true}if(artBad){artBad=false;return false}if(now-artT<1500)return true;artT=now;
+  if(!probe){const c=mk(2,1);probe=c.getContext('2d',{willReadFrequently:true})}probe.clearRect(0,0,2,1);probe.drawImage(skyC,700,400,1,1,0,0,1,1);probe.drawImage(floorC,800,560,1,1,1,0,1,1);const d=probe.getImageData(0,0,2,1).data;return d[3]>0&&d[7]>0}
+function artRebuild(){for(const k in glows)delete glows[k];for(const k in decoS)delete decoS[k];cloudC=null;fogC=null;postW=-1;const w=G.floorW>=0?G.floorW:4;makeWorld(w);G.floorW=w;artT=performance.now()}
+cv.addEventListener('contextrestored',()=>{artBad=true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)artT=0});
 function tick(dt,noDraw){
   if(NET.cl)NET.clStep(dt);else if(G.mode==='play'){if(G.cut){G.cut.t+=dt;if(G.cut.t>(G.cut.d||.75))G.cut=null}if(G.stop>0)G.stop-=dt;else update(dt);
     for(const f of G.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt}}G.fx=G.fx.filter(f=>f.t<f.d);for(const t of G.txt)t.t+=dt;G.txt=G.txt.filter(t=>t.t<.75);G.shake=Math.max(0,G.shake-dt*34);G.flash=Math.max(0,(G.flash||0)-dt)}
   if(NET.host)NET.hostStep(dt);
-  if(noDraw)return;ctx.setTransform(G.k,0,0,G.k,WX*G.k,0);
+  if(noDraw)return;if(!artOk())artRebuild();ctx.setTransform(G.k,0,0,G.k,WX*G.k,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=INK;ctx.fillRect(-WX,0,1280+2*WX,720);
   if(G.mode==='title'||!run)drawTitle(ctx,performance.now()/1000);else drawPlay(ctx)}
 document.body.classList.toggle('t',TOUCH);fit();title();
 document.fonts&&document.fonts.load('800 30px Kanit').catch(()=>{});
@@ -2086,7 +2094,7 @@ function dizzy(c,e,t,y){if(e.tired>0)for(let i=0;i<5;i++){const g=t*4+i*TAU/5;st
 
 // ---------- พื้นมีชีวิต: ต้นหญ้าไหว เงาเมฆลอย ----------
 const DECO={0:['tuft','#e0a070','#ffd9a0'],1:['grass','#5f8a34','#b9c85a'],2:['crys','#bff2ee','#ffb8d4'],3:['tassel','#ffd23a','#c02a4a'],4:['crys','#2fae6a','#a8ff7a'],5:['grass','#7d8a48','#c9a860'],6:['ember','#ff7a2a','#ffd24a'],7:['tuft','#ffffff','#a8d0f4'],8:['flower','#3f9a5a','#ff8ab4']};let decoW=-1,decoL=[],cloudC;
-function drawDeco(c,t){const w=G.world,K=DECO[w];if(!K)return;if(decoW!==w){decoW=w;const R=rnd(w*31+7);decoL=[];for(let i=0;i<74;i++){const x=R()*AW,y=30+R()*(AH-44);decoL.push([x,y,.7+R()*.8,R()*6])}decoL.sort((a,b)=>a[1]-b[1])}
+function drawDeco(c,t){const w=G.world,K=DECO[w];if(!K)return;if(decoW!==w){decoW=w;for(const k in decoS)delete decoS[k];const R=rnd(w*31+7);decoL=[];for(let i=0;i<74;i++){const x=R()*AW,y=30+R()*(AH-44);decoL.push([x,y,.7+R()*.8,R()*6])}decoL.sort((a,b)=>a[1]-b[1])}
   if(!cloudC){cloudC=mk(256,128);const q=cloudC.getContext('2d');for(const[x,y,r]of[[80,70,60],[130,56,56],[180,72,58]]){const g=q.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,'rgba(20,6,24,.55)');g.addColorStop(1,'rgba(20,6,24,0)');q.fillStyle=g;q.fillRect(0,0,256,128)}}
   c.save();c.beginPath();c.rect(0,0,AW,AH);c.clip();c.globalAlpha=.42;if(!lowQ)for(let i=0;i<2;i++)c.drawImage(cloudC,(t*(16+i*7)+i*760)%2500-700,120+i*420+Math.sin(t*.2+i)*30,680,340);c.restore();
   const X=G.cam.x,Y=G.cam.y,A=[...G.pl,...G.en];for(const[x,y,s,o]of decoL){if(Math.abs(x-X)>680+WX||Math.abs(y-Y)>410)continue;let b=Math.sin(t*1.8+x*.01+o)*.16;for(const p of A){const dx=x-p.x,dy=y-p.y;if(dx*dx+dy*dy<1700)b+=(dx>0?1:-1)*.7}
