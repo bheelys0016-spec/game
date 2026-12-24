@@ -166,6 +166,17 @@ td{border-color:#4a2a52}input[type=text],select{border-color:var(--line)}
 #pad .b{border-color:#f0b63c;box-shadow:0 0 0 3px #0b0412}
 #ui .card .votes{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}#leave .votes{display:flex;gap:6px;justify-content:center}#ui .card.mine{outline:4px solid var(--teal)}#ui .card.won{outline:5px solid var(--gold);filter:brightness(1.45)}
 #vt,#ivt{color:#ffd98a}.t h1{filter:drop-shadow(0 4px 0 #1a0510)}.t #title{will-change:transform}
+/* ฐานบัญชาการ */
+.bh{display:flex;align-items:center;gap:30px;z-index:1}.bh p{font-size:26px;color:#ffd98a}.bh p b{font-size:36px}.bh small{font-size:20px;color:#d9c3b4}
+.cover:has(.bg){gap:11px;padding:22px 40px}.bts{display:flex;gap:8px;z-index:1}#ui .bts button{position:relative;font-size:21px;padding:8px 18px;min-height:48px}#ui .bts .on{background:linear-gradient(#a8302a,#3a0a1e);box-shadow:inset 0 0 0 3px var(--gold);color:#fff}
+.bts u{position:absolute;right:7px;top:7px;width:11px;height:11px;border-radius:50%;background:#7dff9a;box-shadow:0 0 8px #7dff9a}
+.bg{display:grid;grid-template-columns:repeat(3,386px);grid-auto-rows:128px;gap:10px;z-index:1;min-height:404px;align-content:start}.bg.h{grid-template-columns:repeat(4,288px);grid-auto-rows:94px}
+.bt{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:12px;padding:8px 12px;background:linear-gradient(100deg,color-mix(in srgb,var(--c,#147f79) 34%,#12061c),#150820 60%);box-shadow:inset 0 0 0 1px #6a4a5a;font-size:18px;line-height:1.25;color:#efe0cf}
+.bt b{display:block;font-size:22px;color:#ffd98a;line-height:1.2}.bt>svg{width:58px;height:58px;padding:13px;border-radius:50%;background:var(--c);color:#fff;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;box-shadow:0 0 0 2px #0b0412,0 0 0 3px var(--gold)}
+#ui .bt button{font-size:22px;padding:6px 0;width:68px;min-height:58px}.bt .mx{font-style:normal;width:68px;text-align:center;color:#7dff9a;font-weight:600;font-size:20px}
+.pip{display:flex;gap:3px;margin:5px 0}.pip s{width:15px;height:8px;background:#3a2440;box-shadow:inset 0 0 0 1px #6a4a5a}.pip .on{background:#ffc24a;box-shadow:0 0 5px rgba(255,190,70,.6)}
+.bt.hr{grid-template-columns:62px 1fr auto;gap:8px;padding:4px 8px;font-size:15px}.bt.hr canvas{width:62px;height:62px}.bt.hr b{font-size:18px;white-space:nowrap}.bt.hr .pip s{width:9px}.bt.hr .pip{gap:2px}#ui .bt.hr button{width:54px;font-size:20px;min-height:54px}.bt.hr .mx{width:54px;font-size:18px}
+.bn{font-size:19px;color:#d9c3b4;z-index:1}.cover:has(.bg) .row button{font-size:21px;min-height:48px;padding:8px 26px}
 </style></head><body>
 <div id="inset"></div><div id="lv"></div><div id="view"><div id="stage"><canvas id="c" aria-label="สนามเกม"></canvas><div id="ui"></div><div id="toast" hidden></div></div>
 <div id="pad" hidden><div id="stick"><i></i></div><div id="right"></div></div></div>
@@ -1068,8 +1079,8 @@ function moreKill(e,a){SV.kc[e.k]=(SV.kc[e.k]||0)+1;if(e.boss){SV.st.boss=(SV.st
   if(e.champ)for(let i=0;i<6;i++)drop(e.x+rand(-80,80),e.y+rand(-50,60),'coin');
   if(e.elite)drop(e.x,e.y);else if(e.k!=='mini'&&Math.random()<.085*(1+.6*n('finder'))*(n('rMagnet')?2:1))drop(e.x,e.y)}
 function moreHurt(p,d){d*=(n('rRed')?.84:1)*(G.dice==='อึด'?.75:1);if(n('rGlass'))for(let i=0;i<14;i++)shot(p,i*TAU/14,560,8,14,.7,{k:'orb',keep:1,col:'#dff3ff',pc:.2});return d}
-const dodge=p=>n('runner')&&p.run>0&&Math.random()<.09*n('runner');
-const moreSpeed=p=>(n('rBoots')?1.140:1)*(1+.08*n('bless'))*(G.dice==='เร็ว'?1.200:1)*(p.tiny?1.150:1)*(p.eat>G.t?1.2:1);
+const dodge=p=>n('runner')&&p.run>0&&Math.random()<.09*n('runner')||M('dodge')>0&&Math.random()<.02*M('dodge');
+const moreSpeed=p=>(1+.02*M('sp'))*(n('rBoots')?1.140:1)*(1+.08*n('bless'))*(G.dice==='เร็ว'?1.200:1)*(p.tiny?1.150:1)*(p.eat>G.t?1.2:1);
 function moreDash(p){if(n('frost'))for(const e of G.en)if(!e.boss&&dist(e,p)<130){e.stun=Math.max(e.stun,.9*n('frost'));fx({k:'ring',x:e.x,y:e.y-16,r:36,col:'#8fe0ff',d:.3})}}
 function moreUpdate(dt){
   SV.st.time=(SV.st.time||0)+dt;
@@ -1144,7 +1155,7 @@ const hpf=f=>run.hp=run.hp.map((h,i)=>clamp(h+G.pl[i].max*f,1,G.pl[i].max)),coin
 function relicPick(done,title='เลือกของวิเศษหนึ่งชิ้น'){if(NET.host&&run.pws)return NET.indiv([{t:'rel',title}],done);const L=Object.keys(RELIC).filter(k=>!n(k)).sort(()=>Math.random()-.5).slice(0,3+n('luck'));if(!L.length)return powerPick(2,done);
   overlay(`<h2>${title}</h2><div class="cards">${L.map(cardHTML).join('')}</div>`);ui.querySelectorAll('.card').forEach(b=>b.onclick=()=>{gain(L[b.dataset.i]);if(L[b.dataset.i]==='rPhoenix')run.rev++;done()})}
 function reward(boss,four){const T=run.type==='nb'?'mini':run.type,q=boss||T==='elite'||T==='survive'||T==='mini'?2:1;if(T==='duel'||T==='treasure'||T==='mirror')return relicPick(nextNode);const nx=four?recruit:T==='mini'?()=>relicPick(nextNode,'ผู้คุมทิ้งของวิเศษไว้'):nextNode;if(T==='mini'&&run.capB){run.capB=0;return powerPick(q,()=>powerPick(1,nx))}powerPick(q,nx)}
-function shop(done){const pr=x=>Math.max(1,Math.round(x*(n('rTicket')?.65:1))),I=[['heart','น้ำซุปร้อน','ฟื้นเลือด 45%',9,()=>hpf(.45)],['fist','การ์ดพลัง','เลือกพลัง 1 อย่าง',12,()=>powerPick(1,back)],['star','การ์ดหายาก','เลือกพลังหายากขึ้นไป',20,()=>powerPick(2,back)],['chest','กล่องของวิเศษ','เลือกของวิเศษ 1 ชิ้น',26,()=>relicPick(back)],['bolt','น้ำมันเครื่อง','เกจท่าไม้ตายเต็ม',6,()=>run.ult=run.ult.map(()=>100)],['gem','ชิปสุ่มใหม่','สุ่มการ์ดเพิ่ม 3 ครั้ง',7,()=>run.rolls+=3],['skull','ประกันชีวิต','ลุกได้เองเพิ่ม 1 ครั้ง',38,()=>run.rev++]].sort(()=>Math.random()-.5).slice(0,4),sold=new Set();
+function shop(done){const pr=x=>Math.max(1,Math.round(x*(n('rTicket')?.65:1)*(1-.05*M('disc')))),I=[['heart','น้ำซุปร้อน','ฟื้นเลือด 45%',9,()=>hpf(.45)],['fist','การ์ดพลัง','เลือกพลัง 1 อย่าง',12,()=>powerPick(1,back)],['star','การ์ดหายาก','เลือกพลังหายากขึ้นไป',20,()=>powerPick(2,back)],['chest','กล่องของวิเศษ','เลือกของวิเศษ 1 ชิ้น',26,()=>relicPick(back)],['bolt','น้ำมันเครื่อง','เกจท่าไม้ตายเต็ม',6,()=>run.ult=run.ult.map(()=>100)],['gem','ชิปสุ่มใหม่','สุ่มการ์ดเพิ่ม 3 ครั้ง',7,()=>run.rolls+=3],['skull','ประกันชีวิต','ลุกได้เองเพิ่ม 1 ครั้ง',38,()=>run.rev++]].sort(()=>Math.random()-.5).slice(0,4),sold=new Set();
   const back=()=>{overlay(`<h2>ร้านค้าข้ามมิติ</h2><p>มี ${run.coin||0} เหรียญ</p><div class="cards">${I.map((q,i)=>`<button class="card" data-i="${i}" style="--c:#8a5a1c" ${sold.has(i)||(run.coin||0)<pr(q[3])?'disabled':''}>${svg(q[0])}<h3>${q[1]}</h3><span>${q[2]}</span><small>${sold.has(i)?'ขายแล้ว':pr(q[3])+' เหรียญ'}</small></button>`).join('')}</div><button id="leave">ออกจากร้าน</button>`);
     ui.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,q=I[i];if(sold.has(i)||(run.coin||0)<pr(q[3]))return;coins(-pr(q[3]));sold.add(i);SV.st.buy=(SV.st.buy||0)+1;sfx('pick');q[4]();if(q[1]!=='การ์ดพลัง'&&q[1]!=='การ์ดหายาก'&&q[1]!=='กล่องของวิเศษ')back()});$('#leave').onclick=done};back()}
 const each2=(f,z)=>teamDo(f).map(([i,s])=>NET.nameOf(i)+': '+s).join(' / ')||z;
@@ -1409,7 +1420,7 @@ if(!SV.addGod){SV.addGod=1;let i=SV.roster.findIndex(h=>h.power==='six'&&h.name=
 if(!SV.addInf){SV.addInf=1;let i=SV.roster.findIndex(h=>h.power==='god'&&h.name==='ปอน');if(i<0)i=SV.roster.findIndex(h=>h.power==='god');if(i>=0){const h=SV.roster[i];h.power='inf';if(/^ฟ้าอยู่/.test(h.line))h.line='ในอาณาเขตนี้ ฉันคือกฎ';delete h.ultn;SV.sel=[i,i?0:1];SV.run=null}save()}
 // ตัดฮีโร่ตัวอย่างที่ไม่ใช่เพื่อนออก (คนที่ใส่รูปหรือเปลี่ยนชื่อแล้วถือว่าเป็นเพื่อน เก็บไว้)
 if(!SV.cutOld){SV.cutOld=1;const L=SV.roster.filter(h=>h.photo||!FOES.some(f=>f.name===h.name));if(L.length!==SV.roster.length){const a=SV.roster[SV.sel[0]];SV.roster=L.length?L:DEFAULT_ROSTER.map(h=>({...h}));SV.run=null;const i=Math.max(0,SV.roster.indexOf(a));SV.sel=[i,i?0:Math.min(1,SV.roster.length-1)]}save()}
-const M=k=>SV.meta[k]||0;
+const M=k=>((CTX>0&&run&&run.mt&&typeof NET!=='undefined'&&NET.host?run.mt[CTX]||{}:SV.meta)[k]||0);
 
 // ---------- เสียง ----------
 let AC,master,musG,noiseB,step=0,nextT=0;
@@ -1445,7 +1456,7 @@ const own=(f,x)=>function(...A){const a=A[x],o=CTX;if(a&&a.i!=null)CTX=a.i;try{r
 function splitPw(r,L,R){r.pws=L;r.rl=R;Object.defineProperty(r,'pw',{configurable:true,enumerable:false,get(){const i=CTX>=0?CTX:NET.me;return L[i]||(L[i]={})}});Object.defineProperty(r,'rolls',{configurable:true,enumerable:false,get(){return R[CTX>=0?CTX:NET.me]||0},set(v){if(CTX>=0)R[CTX]=v;else{const d=v-(R[NET.me]||0);for(let i=0;i<R.length;i++)R[i]=Math.max(0,(R[i]||0)+d)}}})}
 const teamDo=f=>{const L=run.heroes.map((_,i)=>[i,as(i,f)]).filter(q=>q[1]);return L};
 const after=(t,fn,o)=>{const q=CTX;G.tasks.push({t,fn:q<0?fn:()=>as(q,fn),o})};
-const area=()=>1+.18*n('area');
+const area=()=>1+.18*n('area')+.03*M('area');
 const fx=(o)=>{if(NET.host)NET.ev('f',o);vfxOn(o);if(G.fx.length<(lowQ?170:420))G.fx.push({t:0,...o})};
 const boomFx=(x,y,r,col)=>{fx({k:'ring',x,y,r,col,d:.4});for(let i=0;i<8;i++){const a=rand(0,TAU),s=rand(80,300);fx({k:'bit',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:rand(3,7),col,d:rand(.25,.5)})}};
 const text=(x,y,s,col=BONE,z=24)=>{if(NET.host)NET.ev('t',x,y,s,col,z);if(G.txt.length<60)G.txt.push({x:x+rand(-12,12),y,s,col,z,t:0})};
@@ -1453,18 +1464,18 @@ const shake=v=>{if(NET.host&&v>5)NET.ev('k',v);if(!calm)G.shake=Math.max(G.shake
 let toastT;
 function say(name,line,ms=3600){if(NET.host)NET.ev('y',name,line,ms);toastEl.innerHTML=`<b>${esc(name)}</b> ${esc(line)}`;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,ms)}
 
-function makePlayer0(i,idx){const h0=SV.roster[idx]||SV.roster[0],evo=run.evo&&run.evo[i]||null,h=evo?evoHero(h0,evo):h0,P=POWERS[h.power],max=Math.round((P.hp+M('hp')*8+n('hp')*25)*(1+.08*n('bless'))*(n('dealA')?.7:1));
-  return{i,idx,h,evo,P,pw:h.power,x:800+(i-(run.heroes.length-1)/2)*100,y:760,vx:0,vy:0,aim:-1.57,face:1,max,hp:Math.min(max,run.hp[i]==null?max:run.hp[i]),acd:0,scd:0,ds:1+n('dash'),dcd:0,dt:0,inv:1,ult:run.ult[i]||0,g:n('guard')>0?1:0,gt:0,run:0,atk:0,combo:0,down:false}}
+function makePlayer0(i,idx){const h0=SV.roster[idx]||SV.roster[0],evo=run.evo&&run.evo[i]||null,h=evo?evoHero(h0,evo):h0,P=POWERS[h.power],max=Math.min(1000,Math.round((P.hp+M('hp')*8+n('hp')*25)*(1+.08*n('bless'))*(1+.03*M('hpp')+.02*M('h_'+h0.power))*(n('dealA')?.7:1)));
+  return{i,idx,h,evo,P,pw:h.power,x:800+(i-(run.heroes.length-1)/2)*100,y:760,vx:0,vy:0,aim:-1.57,face:1,max,hp:Math.min(max,run.hp[i]==null?max:run.hp[i]),acd:0,scd:0,ds:1+n('dash')+M('dash2'),dcd:0,dt:0,inv:1,ult:run.ult[i]||0,g:(n('guard')>0?1:0)+M('g0'),gt:0,run:0,atk:0,combo:0,down:false}}
 function makePlayer(i,idx){return as(i,()=>makePlayer0(i,idx))}
 const hitE=own((...A)=>hitE0(...A),2),zapFrom=own((...A)=>zapFrom0(...A),1),hurt=own((...A)=>hurt0(...A),0),blast=own((...A)=>blast0(...A),4),attack=own((...A)=>attack0(...A),0),skill=own((...A)=>skill0(...A),0),ultimate=own((...A)=>ultimate0(...A),0);
 const PWD={isan:.5}; // ตัวคูณดาเมจเฉพาะสายพลัง
 const mult=a=>{const o=CTX;if(a.i!=null)CTX=a.i;const v=mult0(a);CTX=o;return v};
-const mult0=a=>(PWD[a.pw]||1)*(1+.2*n('dmg'))*(1+.05*M('dmg'))*(a.mul||1)*(a.gi>0?1.7:1)*(a.evo?1+EVO_BONUS:1)*(a.ch>G.t?1.18:1)*(a.vz?1.3:1)*(1+.6*n('dealA')+.75*n('dealC'))*(1+Math.min(.45*n('streak'),(run.cb||0)*.03*n('streak')))*(a.max&&a.hp<a.max*.4?1+.45*n('rage'):1);
+const mult0=a=>(PWD[a.pw]||1)*(1+.2*n('dmg'))*(1+.05*M('dmg'))*(a.max&&a.h&&a.i!=null?1+.03*M('h_'+a.h.power):1)*(a.mul||1)*(a.gi>0?1.7:1)*(a.evo?1+EVO_BONUS:1)*(a.ch>G.t?1.18:1)*(a.vz?1.3:1)*(1+.6*n('dealA')+.75*n('dealC'))*(1+Math.min(.45*n('streak'),(run.cb||0)*.03*n('streak')))*(a.max&&a.hp<a.max*.4?1+.45*n('rage'):1);
 
 // ---------- ดาเมจ ----------
 function hitE0(e,d,a,o={}){
   if(e.dead||e.inv>0||e.spawn>0)return;
-  const pc=o.pc==null?1:o.pc;let cr=Math.random()<.05+.12*n('crit')+.35*n('dealE');if(cr)d*=2+.6*n('critd');
+  const pc=o.pc==null?1:o.pc;let cr=Math.random()<.05+.12*n('crit')+.35*n('dealE')+(a&&a.max?.02*M('crit'):0);if(cr)d*=2+.6*n('critd')+(a&&a.max?.15*M('critd'):0);
   if(a&&a.evo==='spiritB'&&G.fz>0)d*=1.5;
   if(n('open')&&e.hp>=e.max)d*=1+.8*n('open');if(a&&a.x!=null&&(n('far')||n('near'))){const q=dist(a,e)-e.r;if(q>250)d*=1+.3*n('far');else if(q<130)d*=1+.3*n('near')}
   d=moreHit(e,d,a,cr,o);if(d==null)return;
@@ -1475,7 +1486,7 @@ function hitE0(e,d,a,o={}){
   e.acc=(e.acc||0)+d;if(!e.nt||e.nt<=0||cr){text(e.x+(e.lv?pick([-95,95]):0),e.y-e.r*2-24,Math.round(e.acc),cr?GOLD:BONE,cr?34:24);e.acc=0;e.nt=.16}
   if(o.kb&&!e.boss){if(!Number.isFinite(o.ang))o={...o,ang:a?Math.atan2(e.y-a.y,e.x-a.x):0};e.kx+=Math.cos(o.ang)*o.kb;e.ky+=Math.sin(o.ang)*o.kb}
   if(o.stun&&!e.boss&&!(e.k==='capt'&&e.sr>G.t)){e.stun=Math.max(e.stun,e.k==='capt'?Math.min(.35,o.stun):o.stun);if(e.k==='capt')e.sr=G.t+2.6}
-  if(a&&a.max){a.ult=Math.min(100,a.ult+d/G.scale*.055*(1+.35*n('ultc'))*(n('rBone')?1.4:1)*(o.ult?0:1))}
+  if(a&&a.max){a.ult=Math.min(100,a.ult+d/G.scale*.055*(1+.35*n('ultc')+.06*M('ultc'))*(n('rBone')?1.4:1)*(o.ult?0:1))}
   if(o.burn||(n('burn')&&Math.random()<.25*n('burn')*pc)){e.burn=2.500;e.bd=Math.max(e.bd||0,mult(a||{})*(4+3*n('burn')))}
   if(n('ice')&&Math.random()<.2*n('ice')*pc)e.slow=2;
   if(!o.np&&n('chain')&&Math.random()<.25*n('chain')*pc)zapFrom(e,a,2+n('chain')+2*n('mixB'),12);
@@ -1501,7 +1512,7 @@ function hurt0(p,d,src){if(p.inv>0||p.down||p.dt>0||G.mode!=='play'||G.done)retu
   if(p.g>0){p.g--;p.gt=0;p.inv=.8;fx({k:'ring',x:p.x,y:p.y-26,r:60,col:TEAL,d:.35});sfx('zap');return}
   if(p.gi>0)d*=.5;d*=(1-.12*n('hide'))*(1+.25*n('dealB'))*(p.rock>G.t?.4:1);run.cb=0;d=moreHurt(p,d);if(p.pw==='sun'&&voidOn(p))d*=.65;G.hurtN=(G.hurtN||0)+1;p.hp-=d;
   if(n('thorn'))after(.01,()=>blast(p.x,p.y,150*area(),(26+18*n('thorn'))*mult(p),p,{col:EMER}));
-  if(n('save')&&!p.saved&&!(G.saved&&!run.pws)&&p.hp>0&&p.hp<p.max*.35){G.saved=p.saved=true;G.fz=Math.max(G.fz,2);G.fzT=0;p.inv=2.2;sfx('ult')}p.inv=.62;shake(9);sfx('hurt');if(d>=.5){text(p.x,p.y-110,'-'+Math.round(d),'#ff7a5a',28);G.flash=.18}
+  if(n('save')&&!p.saved&&!(G.saved&&!run.pws)&&p.hp>0&&p.hp<p.max*.35){G.saved=p.saved=true;G.fz=Math.max(G.fz,2);G.fzT=0;p.inv=2.2;sfx('ult')}p.inv=.62+.06*M('inv');shake(9);sfx('hurt');if(d>=.5){text(p.x,p.y-110,'-'+Math.round(d),'#ff7a5a',28);G.flash=.18}
   voidCheck(p);
   if(p.hp<=0){const mine=run.own&&run.own[p.i]>0;if(mine||run.rev>0){if(mine){run.own[p.i]--;fx({k:'pillar',x:p.x,y:p.y,r:90,d:.7,col:'#8fe6ff'});text(p.x,p.y-150,'หัวใจเต้นอีกครั้ง!','#8fe6ff',40);sfx('zap');after(.05,()=>{for(const e of G.en)if(dist(e,p)<360)strike(e,40*mult(p),p,{pc:.3})})}else run.rev--;p.hp=p.max/2;p.inv=2.500;boomFx(p.x,p.y,220,GOLD);G.es=[];say(p.h.name,'ยังไม่จบแค่นี้หรอก');return}
     p.hp=0;p.down=true;boomFx(p.x,p.y-20,80,RED);if(G.pl.every(q=>q.down)){G.done=true;G.stop=.3;after(1.300,gameOver)}else say(p.h.name,'ล้มแล้ว! เคลียร์ห้องนี้เพื่อช่วยเพื่อน')}}
@@ -1531,7 +1542,7 @@ function bounce(s,e){const p=near(s.x,s.y,340,s.hit);if(s.a.evo==='cheerB'){fx({
 // รถไฟพุ่งออกจากประตูมิติ ผ่านตำแหน่งเป้าหมาย
 function gateTrain(a,e,d){const g=rand(0,TAU),x=clamp(e.x-Math.cos(g)*430,30,AW-30),y=clamp(e.y-Math.sin(g)*330,60,AH-30),w=Math.atan2(e.y-y,e.x-x);fx({k:'gate',x,y:y-26,r:62,d:.95,col:a.evo?EVO[a.evo].col:PCOL.gate});after(.22,()=>{shot({...a,x,y,max:0,evo:null},w,900,46,d*(a.evo?1+EVO_BONUS:1),1.3,{k:'train',col:'#8f9dff',pierce:99,rail:1,pc:.4});sfx('boom');shake(5)})}
 const trainShot=(a,A,d)=>{shot(a,A,640,44,d,1.25,{k:'train',pierce:99,rail:1});sfx('boom');shake(8)};
-function attack0(a){const P=a.P,m=n('multi'),A=a.aim;a.atk=.12;a.combo++;a.acd=P.cd/((1+.15*n('haste')+.45*n('dealB'))*(a.bo>G.t?1+.4*n('boost'):1)*(a.ch>G.t?1.2:1)*(a.kua>G.t?(a.kuaB?1.2:1.1):1));
+function attack0(a){const P=a.P,m=n('multi'),A=a.aim;a.atk=.12;a.combo++;a.acd=P.cd/((1+.15*n('haste')+.45*n('dealB')+(a.max?.03*M('aspd'):0))*(a.bo>G.t?1+.4*n('boost'):1)*(a.ch>G.t?1.2:1)*(a.kua>G.t?(a.kuaB?1.2:1.1):1));
   if(a.evo)evoAtk(a,A);
   if(n('miss')&&a.max){a.mc=(a.mc||0)+Math.min(1,P.cd/.3);if(a.mc>=8){a.mc=0;for(let i=0;i<2*n('miss');i++)shot(a,A+(i%2?1:-1)*(1+i*.2),440,8,17,2,{k:'mis',col:'#ff8a2a',home:9,boom:55,pc:.5})}}
   if(a.pw==='isan'){const B=a.evo==='isanB',b=B||a.combo%4===0;for(let i=0;i<=m;i++)shot(a,A+(i-m/2)*.2,b?600:680,b?14:11,b?(B?11:19):11.5,1,{k:b?'jaew':'rice',keep:1,col:b?'#ff5a2a':'#fff3d0',home:1.5,boom:b?84:0,burn:b?1:0,pc:.7});sfx(b?'flame':'shot')}
@@ -1757,8 +1768,8 @@ function nextPhase(e){G.fz=0;G.enagas=[];G.pulls=[];for(const p of G.pl)p.slowT=
 
 // ---------- ด่าน ----------
 const TYPE={...TYPEX,mini:{n:'บุกเลย',d:'เจอผู้คุมทันที ได้พลังเพิ่ม 1 ครั้งตอนชนะ',i:'cam',c:'#5f6d38'},deal:{n:'ข้อตกลงมีราคา',d:'พลังแรงมาก แต่มีข้อเสียติดตัวไปทั้งรอบ',i:'gem',c:'#a32a26'},forge:{n:'โรงตีพลัง',d:'ไม่มีการต่อสู้ เพิ่มขั้นให้พลังที่มีอยู่แล้ว',i:'fire',c:'#8a5a1c'},fight:{n:'ปะทะ',d:'กองทัพอสูรของดอกเตอร์ ชนะแล้วเลือกพลัง 1 อย่าง',i:'fist',c:'#8d3a34'},elite:{n:'หัวกะทิ',d:'ศัตรูตัวใหญ่และดุกว่าเดิม ได้พลังหายากขึ้นไปและเศษมิติเพิ่ม',i:'blade',c:'#c07a08'},rest:{n:'ที่หลบภัย',d:'ไม่มีการต่อสู้ ฟื้นเลือด 45% แล้วไปต่อ',i:'heart',c:'#147f79'},gift:{n:'รอยแยกมิติ',d:'เสียเลือด 20% ของที่มี แลกพลังหายากทันที',i:'orbit',c:'#5a3550'}};
-function startRun(heroes){audio();run={heroes,own:heroes.map(i=>(SV.roster[i]||{}).power==='god'?1:0),path:newPath(),coin:0,pw:{},world:0,node:0,type:'fight',hp:[],ult:[],team:[],rolls:1+M('roll'),rev:M('rev'),kills:0,time:0,sh:0,acd:0,ac:0};
-  if(NET.host){delete run.pw;delete run.rolls;splitPw(run,heroes.map(()=>({})),heroes.map(()=>1+M('roll')))}for(let i=0;i<M('start');i++){const f=()=>{const k=offer(1,1)[0];if(k)gain(k,true)};run.pws?teamDo(f):f()}enter()}
+function startRun(heroes){audio();run={heroes,own:heroes.map(i=>(SV.roster[i]||{}).power==='god'?1:0),path:newPath(),coin:4*M('coin0'),pw:{},world:0,node:0,type:'fight',hp:[],ult:[],team:[],rolls:1+M('roll'),rev:M('rev'),kills:0,time:0,sh:0,acd:0,ac:0};
+  if(NET.host){delete run.pw;delete run.rolls;splitPw(run,heroes.map(()=>({})),heroes.map(()=>1));run.mt=[{},...NET.slots.map(s=>s.mt||{})];run.rl=heroes.map((_,i)=>as(i,()=>1+M('roll')))}const f=()=>{for(let i=0;i<M('start');i++){const k=offer(1,1)[0];if(k)gain(k,true)}if(M('rel0'))rl()};run.pws?teamDo(f):f();enter()}
 const FIN=()=>run.world===3&&run.node===4,stageNo=()=>(run.loop||0)*20+run.world*5+run.node+1,isBoss=()=>run.node===4,isMini=()=>run.node===3,room=()=>FIN()?4:(run.path||[0,1,2,3])[run.world],newPath=()=>{const L=[...REALMS].sort(()=>Math.random()-.5);return L.slice(0,4)};
 function placeProps(w,bossRoom){const R=rnd(17+w*31+run.node*7);G.props=[];
   for(let i=0,k=0;i<60&&k<(w===4?4:bossRoom?4:6);i++){const q=w===4?[{x:480,y:270},{x:1120,y:270},{x:480,y:740},{x:1120,y:740}][k]:{x:170+R()*1260,y:190+R()*620};if(w!==4&&(Math.hypot(q.x-800,q.y-300)<200||Math.hypot(q.x-800,q.y-760)<170||G.props.some(p=>dist(p,q)<230)))continue;G.props.push({...q,r:30,k:WORLDS[w].prop});k++}}
@@ -1775,8 +1786,8 @@ function enter(){if(NET.host)NET.enter();if(run.world>3){run.world=3;run.node=4}
   evoShow();$('#stage').focus?.()}
 function evoShow(){const i=run.evoNew;if(i==null)return;run.evoNew=null;const p=G.pl[i];if(p&&p.evo&&!G.cut){G.cut={h:p.h,s:EVO[p.evo].n,t:0,d:1.3};G.stop=1.3;p.ult=Math.max(p.ult,60);sfx('ult');fx({k:'ring',x:p.x,y:p.y-30,r:420,col:EVO[p.evo].col,d:.8})}}
 function wave(){const q=G.waves.shift();if(q)q.forEach(([k,e])=>{spawn(k,e);if(k==='rat'){const o=G.en[G.en.length-1];for(const d of[-1,1])spawn('rat',false,{x:clamp(o.x+d*46,30,AW-30),y:clamp(o.y+rand(-30,30),50,AH-20)})}})}
-function roomClear(){G.clear=true;G.es=[];G.beams=[];G.zones=[];const boss=isBoss()||isMini()||isNB(),four=run.node===4;let add=four?14+run.world*5:boss?5+run.world*2:(run.type==='elite'?6:3)+2*n('loot');add=Math.round(add*diff().s);run.sh+=add;SV.shards+=add;coins((four?8:boss?6:3)+(G.ev==='rage'?3:0)+(G.dice==='รวย'?4:0)+(n('rTicket')?3:0));if(!boss&&!G.hurtN&&run.type!=='treasure')SV.st.clean=1;if(n('rLog'))run.rolls++;save();for(let i=0;i<5;i++)fx({k:'fire',x:G.pl[0].x+rand(-240,240),y:G.pl[0].y-rand(60,240),r:90,d:.8,s:ID++});if(!boss&&run.team.length&&Math.random()<.3){const q=SV.roster[pick(run.team)];if(q)say(q.name,pick(BANTER),3000)}
-  for(const p of G.pl){if(p.down){p.down=false;p.hp=p.max*.35;p.inv=2}p.hp=Math.min(p.max,p.hp+p.max*((four?.3:boss?.16:.04)+.1*nOf(p,'food')+(nOf(p,'rLunch')?.12:0)))}
+function roomClear(){G.clear=true;G.es=[];G.beams=[];G.zones=[];const boss=isBoss()||isMini()||isNB(),four=run.node===4;let add=four?14+run.world*5:boss?5+run.world*2:(run.type==='elite'?6:3)+2*n('loot');add=Math.round(add*diff().s*2*(1+.1*M('salv')));run.sh+=add;SV.shards+=add;coins((four?8:boss?6:3)+(G.ev==='rage'?3:0)+(G.dice==='รวย'?4:0)+(n('rTicket')?3:0)+M('coinm'));if(!boss&&!G.hurtN&&run.type!=='treasure')SV.st.clean=1;if(n('rLog'))run.rolls++;save();for(let i=0;i<5;i++)fx({k:'fire',x:G.pl[0].x+rand(-240,240),y:G.pl[0].y-rand(60,240),r:90,d:.8,s:ID++});if(!boss&&run.team.length&&Math.random()<.3){const q=SV.roster[pick(run.team)];if(q)say(q.name,pick(BANTER),3000)}
+  for(const p of G.pl){if(p.down){p.down=false;p.hp=p.max*(.35+.1*as(p.i,()=>M('up')));p.inv=2}p.hp=Math.min(p.max,p.hp+p.max*((four?.3:boss?.16:.04)+.02*as(p.i,()=>M('heal'))+.1*nOf(p,'food')+(nOf(p,'rLunch')?.12:0)))}
   sfx('pick');after(boss?2.400:1.100,()=>{run.hp=G.pl.map(p=>p.hp);run.ult=G.pl.map(p=>p.ult);if(four)run.four=Math.max(run.four||0,(run.loop||0)*4+run.world+1);SV.best=Math.max(SV.best,stageNo());achCheck();if(FIN())return win();reward(boss,four)})}
 // ---------- ร่างพัฒนา ----------
 const evoHave=e=>Object.keys(e.need).reduce((a,k)=>a+Math.min(n(k),e.need[k]),0),evoTot=e=>Object.values(e.need).reduce((a,b)=>a+b,0),evoFull=e=>evoHave(e)>=evoTot(e),evoGate=()=>(run.four||0)>=EVO_FOUR,evoOk=e=>evoFull(e)&&evoGate();
@@ -1795,7 +1806,7 @@ function gain(k,quiet){run.pw[k]=(run.pw[k]||0)+1;if(k==='dealD')for(const q of 
 function offer(c,min,deal){const pw=(run.pws&&CTX>=0?[run.heroes[CTX]]:run.heroes).map(i=>(SV.roster[i]||{}).power),L=[],sk=run.pws&&CTX>=0?'seen'+CTX:'seen',seen=run[sk]||[];
   const all=Object.keys(UPS).filter(k=>{const u=UPS[k];return!u.t&&!!u.x===!!deal&&n(k)<u.m&&(u.r>=min||deal)&&(!u.p||pw.includes(u.p))&&(!u.need||u.need.every(q=>n(q)))&&!(k==='call'&&!run.team.length)});
   const want=new Set(openEvos().flatMap(q=>Object.keys(EVO[q].need).filter(k=>n(k)<EVO[q].need[k])));
-  const w=k=>{const u=UPS[k];return(want.has(k)?1.5:1)*({1:10,2:min>1?7:5,3:min>1?3:1.3})[u.r]*(u.need?7:1)*(u.p?1.3:1)*(u.u?2.6:1)*(seen.includes(k)?.15:1)};
+  const w=k=>{const u=UPS[k];return(want.has(k)?1.5:1)*({1:10,2:min>1?7:5,3:min>1?3:1.3})[u.r]*(u.need?7:1)*(u.p?1.3:1)*(u.u?2.6:1)*(u.r>1?1+.08*M('luck'):1)*(seen.includes(k)?.15:1)};
   const take=P=>{let r=Math.random()*P.reduce((a,k)=>a+w(k),0),i=0;while(i<P.length-1&&(r-=w(P[i]))>0)i++;const k=P[i];all.splice(all.indexOf(k),1);L.push(k)};
   if(!deal&&c>1&&Math.random()<.65){const P=[...want].filter(k=>n(k)<UPS[k].m);if(P.length){const k=pick(P);const j=all.indexOf(k);if(j>=0)all.splice(j,1);L.push(k)}} // การ์ดที่พาไปสู่ร่างพัฒนา
   const own=all.filter(k=>UPS[k].p);if(c>1&&own.length&&Math.random()<.75)take(own);while(L.length<c&&all.length)take(all);run[sk]=[...L];return L.sort(()=>Math.random()-.5)}
@@ -1803,7 +1814,7 @@ const tagOf=k=>{const u=UPS[k];return u.x?['ข้อตกลง','#a32a26']:u.
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 function overlay(html){G.mode='menu';toastEl.hidden=true;ui.innerHTML=`<div class="cover">${html}</div>`;const b=ui.querySelector('button');b&&b.focus({preventScroll:true,focusVisible:false})}
 const cardHTML=(k,i)=>{const u=UPS[k],r=tagOf(k);return`<button class="card" data-i="${i}" style="--c:${r[1]}">${svg(u.i)}<h3>${u.n}</h3><span>${u.d}${u.need?`<br>จาก ${u.need.map(q=>UPS[q].n).join(' + ')}`:''}</span>${openEvos().filter(q=>n(k)<(EVO[q].need[k]||0)).map(q=>`<em>สู่ร่าง ${EVO[q].n} ${evoHave(EVO[q])}/${evoTot(EVO[q])}</em>`).join('')}<small style="color:${r[1]}">${r[0]}${n(k)?` / มีแล้ว ${n(k)}`:''}</small></button>`};
-function powerPick(min,done,deal){if(NET.host&&run.pws)return NET.indiv([{t:'pw',min,deal:deal?1:0}],done);const L=offer(3+n('luck'),min,deal);if(!L.length)return done();
+function powerPick(min,done,deal){if(NET.host&&run.pws)return NET.indiv([{t:'pw',min,deal:deal?1:0}],done);const L=offer(Math.min(5,3+n('luck')+M('pick')),min,deal);if(!L.length)return done();
   overlay(`<h2>${deal?'ข้อตกลงมีราคา':'เลือกพลังหนึ่งอย่าง'}</h2><div class="cards">${L.map(cardHTML).join('')}</div><div class="row"><button class="dim" id="roll" ${run.rolls?'':'disabled'}>สุ่มใหม่ (เหลือ ${run.rolls})</button>${deal?'<button class="dim" id="skip">ไม่รับข้อตกลง</button>':`<span>${TOUCH?'แตะการ์ดเพื่อเลือก':`กดปุ่มเลข 1 ถึง ${L.length} เพื่อเลือกได้`}</span>`}</div>${strip('พลังที่มีแล้ว')}`);
   ui.querySelectorAll('.card').forEach(b=>b.onclick=()=>{gain(L[b.dataset.i]);evoCheck(done)});$('#roll').onclick=()=>{run.rolls--;powerPick(min,done,deal)};if($('#skip'))$('#skip').onclick=done}
 // โรงตีพลัง: เพิ่มขั้นพลังที่มีอยู่ เกินขีดสูงสุดได้หนึ่งขั้น
@@ -1952,7 +1963,7 @@ function update(dt){
   G.fz=Math.max(0,G.fz-dt);G.fzT=(G.fzT||0)+dt; // หยุดเวลา: ศัตรู กระสุน และท่าบอสค้างทั้งหมด
   // แยกคิวที่ถึงเวลาออกมาก่อน เพราะแต่ละคำสั่งอาจล้างคิวทั้งหมดได้ (เช่น บอสตาย)
   const due=[];G.tasks=G.tasks.filter(t=>(t.t-=t.o&&G.fz>0?0:dt)>0||(due.push(t),false));for(const t of due)if(!(t.o&&t.o.dead)){t.fn();if(G.mode!=='play')return}
-  CTX=-1;for(const p of G.pl){if(p.down)continue;CTX=p.i;const cdr=1/.85**n('cdr'),ovr=G.ev==='over'?2:1,sdr=ovr*cdr/(1+.4*n('dealE')),ddr=ovr*cdr/(1+n('dealC'));const c=control(p);p.inv-=dt;p.acd-=dt;p.scd-=dt*sdr;p.sc2=(p.sc2||0)-dt*sdr;p.atk-=dt;p.gi=Math.max(0,(p.gi||0)-dt);
+  CTX=-1;for(const p of G.pl){if(p.down)continue;CTX=p.i;const cdr=1/.85**n('cdr'),ovr=G.ev==='over'?2:1,sdr=ovr*cdr/(1+.4*n('dealE'))*(1+.03*M('cds'))*(M('h_'+p.h.power)>=5?1.1:1),ddr=ovr*cdr/(1+n('dealC'))*(1+.06*M('dsh'));const c=control(p);p.inv-=dt;p.acd-=dt;p.scd-=dt*sdr;p.sc2=(p.sc2||0)-dt*sdr;p.atk-=dt;p.gi=Math.max(0,(p.gi||0)-dt);
     sunUpdate(p,dt);
     if(p.evo==='cheerA'&&!G.clear){p.ch=Math.max(p.ch||0,G.t+.3);if((p.et=(p.et||0)-dt)<=0){const e=near(p.x,p.y,560);if(e){p.et=.55;const d=p.gi2=-(p.gi2||1),x=p.x+d*62,y=p.y+6;pomShot({...p,x,y,max:0},Math.atan2(e.y-y,e.x-x),6)}}}
     if(p.evo&&!G.clear){if(p.evo==='techA'&&(p.et=(p.et||0)-dt)<=0){const e=near(p.x,p.y,680);if(e){p.et=.7;for(const d of[-1,1])G.shots.push({x:p.x+d*22,y:p.y-78,vx:d*160,vy:-380,r:8,d:14*mult(p),life:2.2,a:p,hit:new Set(),pc:.4,k:'mis',col:EVO.techA.col,home:9,boom:58});sfx('shot')}}
@@ -1963,7 +1974,7 @@ function update(dt){
     if(n('regen')&&!G.clear)p.hp=Math.min(p.max,p.hp+.8*n('regen')*dt);
     if(n('fire2')&&p.pw==='fire'&&p.run&&(p.ft=(p.ft||0)-dt)<=0){p.ft=.16;G.fires.push({x:p.x,y:p.y,t:1.8,a:p})}
     if(n('guard')&&p.g<n('guard')){p.gt+=dt;if(p.gt>14){p.g++;p.gt=0}}
-    const md=1+n('dash');if(p.ds<md){p.dcd-=dt*ddr;if(p.dcd<=0){p.ds++;p.dcd=1.100}}
+    const md=1+n('dash')+M('dash2');if(p.ds<md){p.dcd-=dt*ddr;if(p.dcd<=0){p.ds++;p.dcd=1.100}}
     const l=Math.hypot(c.mx,c.my)||1,sp=p.P.sp*(p.whirl>G.t?1.25:1)*(p.slowT>G.t&&!n('rBoots')?.6:1)*moreSpeed(p)*(1+.1*n('speed')),k=1-Math.exp(-dt*16);p.vx+=(c.mx/l*sp-p.vx)*k;p.vy+=(c.my/l*sp-p.vy)*k;p.aim=c.aim;p.face=fc(p.aim);p.run=c.mx||c.my?p.run+dt:0;
     if(c.da&&p.ds>0&&p.dt<=0){p.ds--;if(p.dcd<=0)p.dcd=1.100;const a=c.mx||c.my?Math.atan2(c.my,c.mx):p.aim;p.dvx=Math.cos(a)*900;p.dvy=Math.sin(a)*900;p.dt=.17;p.inv=Math.max(p.inv,.26);if(p.pw==='sun'&&!(p.sgr>G.t)){sunGuard(p);p.sgr=G.t+SUN_REST}sfx('dash');moreDash(p);p.bo=G.t+2;if(p.evo==='skyA')blast(p.x,p.y,125*area(),30*mult(p),p,{burn:1,col:'#ffb84a'});if(n('bolt3')&&p.pw==='bolt')zapFrom({x:p.x,y:p.y},p,4,16*n('bolt3'));if(n('shock'))blast(p.x,p.y,110*area(),(22+16*n('shock'))*mult(p),p)}
     if(p.dt>0){p.dt-=dt;p.x+=p.dvx*dt;p.y+=p.dvy*dt;fx({k:'ghost',x:p.x,y:p.y,h:p.h,face:p.face,d:.22})}else{p.x+=p.vx*dt;p.y+=p.vy*dt}
@@ -3546,9 +3557,109 @@ const U0=isanUpdate;isanUpdate=function(dt){U0(dt);for(const p of G.pl){if(p.dow
 
 </script>
 <script>
+// ---------- ฐานบัญชาการ: อัปเกรดถาวร 6 หมวด + ฝึกฮีโร่รายตัว ----------
+const BCAT=[['atk','โจมตี','#c22a20'],['def','ป้องกัน','#2a6fae'],['skl','สกิลและความเร็ว','#7a3f9a'],['med','หน่วยแพทย์','#1f8a5a'],['arm','คลังอาวุธ','#c07a08'],['sup','เสบียง','#8a5a1c'],['hero','ฝึกฮีโร่','#147f79']];
+// n ชื่อ, d คำอธิบายต่อขั้น, m ขั้นสูงสุด, c ราคาขั้นแรก (ขั้นถัดไป = c x ขั้น), t:1 = ออนไลน์นับของหัวหน้าห้อง
+const BUP={
+  dmg:['atk','ห้องฝึกซ้อม','ดาเมจ +5%',10,18,'fist'],
+  crit:['atk','เลนส์เล็งจุดตาย','โอกาสคริติคอล +2%',8,16,'target'],
+  critd:['atk','หัวกระสุนเจาะเกราะ','ดาเมจคริติคอล +15%',6,18,'blade'],
+  aspd:['atk','ถุงมือความเร็ว','โจมตีเร็วขึ้น 3%',8,18,'bolt'],
+  area:['atk','เครื่องขยายพลัง','ทุกท่ากว้างขึ้น 3%',6,20,'orbit'],
+  boss:['atk','แฟ้มลับ Dr.โฟร์','ดาเมจใส่บอสและผู้คุม +5%',8,20,'eye'],
+  first:['atk','หมัดเปิดฉาก','ศัตรูเลือดเต็มโดนแรงขึ้น 10%',5,14,'star'],
+  exec:['atk','ปิดบัญชี','ศัตรูเลือดต่ำกว่า 30% โดนแรงขึ้น 8%',5,16,'blade'],
+  rush:['atk','เครื่องร้อน','8 วินาทีแรกของด่าน ดาเมจ +6%',5,14,'fire'],
+  hp:['def','เซรุ่มเสริมกำลัง','เลือดเริ่มต้น +8',10,15,'heart'],
+  hpp:['def','ร่างเหล็ก','เลือดสูงสุด +3%',6,22,'heart'],
+  arm:['def','ชุดเกราะผสมพิเศษ','ลดดาเมจที่โดน 2%',10,18,'shield'],
+  dodge:['def','รองเท้าไหวพริบ','โอกาสหลบ 2%',5,24,'wing'],
+  g0:['def','สนามพลังแรกเข้า','เริ่มทุกด่านพร้อมเกราะ 1 ชั้น',2,60,'shield'],
+  inv:['def','ปฏิกิริยาไว','อมตะหลังโดนตีนานขึ้น 0.06 วินาที',5,16,'clock'],
+  last:['def','ใจสู้','เลือดต่ำกว่า 25% ฟื้นทันที 8% ด่านละครั้ง',4,24,'heart'],
+  wwave:['def','คลื่นผลักฉุกเฉิน','โดนตีแล้วผลักศัตรูและลบกระสุนรอบตัว ทุก 5 วินาที',3,28,'orbit'],
+  rev:['def','ชุดกู้ชีพ','ลุกได้เองเพิ่ม 1 ครั้งต่อรอบ',2,80,'heart',1],
+  cds:['skl','แกนพลังเย็น','สกิล E และ R พร้อมเร็วขึ้น 3%',8,18,'clock'],
+  ultc:['skl','เครื่องเร่งเกจ','เกจท่าไม้ตายขึ้นเร็วขึ้น 6%',8,16,'star'],
+  ult0:['skl','แบตเตอรี่สำรอง','เริ่มรอบใหม่มีเกจท่าไม้ตาย 15',5,14,'bolt'],
+  ultd:['skl','ตำราท่าไม้ตาย','ดาเมจท่าไม้ตาย +6%',6,20,'book'],
+  free:['skl','วงจรสำรอง','โอกาส 4% ที่ใช้สกิล E แล้วใช้ซ้ำได้ทันที',5,24,'bolt'],
+  burnp:['skl','หัวเชื้อเพลิง','โอกาส 3% ที่โจมตีแล้วศัตรูติดไฟ',5,14,'fire'],
+  sp:['skl','รองเท้าวิ่ง','เดินเร็วขึ้น 2%',6,14,'wing'],
+  dsh:['skl','ไอพ่นขนาดเล็ก','แดชชาร์จเร็วขึ้น 6%',6,14,'wing'],
+  dash2:['skl','ไอพ่นคู่','แดชติดกันได้เพิ่ม 1 ครั้ง',1,140,'wing'],
+  heal:['med','ห้องพักฟื้น','จบด่านแล้วฟื้นเลือดเพิ่ม 2%',6,18,'heart'],
+  regen:['med','นาโนซ่อมแซม','ฟื้นเลือด 0.15 ต่อวินาทีตอนสู้',5,24,'drop'],
+  leech:['med','ดูดซับพลังชีวิต','กำจัดศัตรูแล้วฟื้นเลือด 0.4',5,20,'drop'],
+  wmed:['med','โดรนพยาบาล','ทุก 18 วินาที ฟื้นเลือดให้เรา 2',5,20,'heart'],
+  wult:['med','เสียงปลุกใจ','ใช้ท่าไม้ตายแล้วทั้งทีมฟื้นเลือด 3',5,18,'horn'],
+  up:['med','หน่วยกู้ภัย','ล้มแล้วจบด่าน จะลุกพร้อมเลือดเพิ่ม 10%',4,14,'team'],
+  wgun:['arm','ปืนติดไหล่','ยิงศัตรูใกล้สุดเองตลอด แรงขึ้นทุกขั้น',5,24,'drone'],
+  wzap:['arm','เสาล่อฟ้า','ทุก 7 วินาที ฟ้าผ่าศัตรูที่ใกล้ที่สุด แรงขึ้นทุกขั้น',5,22,'bolt'],
+  wsat:['arm','ดาวเทียมเลเซอร์','ทุก 14 วินาที ยิงลำแสงใส่ตัวที่เลือดเยอะสุด',5,28,'sun'],
+  wmine:['arm','ทุ่นระเบิด','แดชแล้วทิ้งระเบิดไว้ 1 ลูก แรงขึ้นทุกขั้น',5,20,'target'],
+  wopen:['arm','ปืนใหญ่เปิดทาง','เริ่มด่านแล้วยิงถล่มศัตรูขั้นละ 2 ลูก',5,22,'comet'],
+  wfrz:['arm','ระเบิดน้ำแข็ง','ทุก 15 วินาที แช่แข็งศัตรูใกล้สุดขั้นละ 1 ตัว',5,20,'ice'],
+  roll:['sup','เครื่องสุ่มมิติ','สุ่มการ์ดพลังใหม่ได้ +1 ครั้งต่อรอบ',6,20,'orbit'],
+  start:['sup','พลังติดตัว','เริ่มเกมพร้อมพลังสุ่ม +1 อย่าง',4,50,'star'],
+  luck:['sup','เครื่องรางนำโชค','เจอการ์ดหายากและตำนานบ่อยขึ้น 8%',6,20,'gem'],
+  pick:['sup','คลังข้อมูลมิติ','มีการ์ดให้เลือกเพิ่ม 1 ใบทุกครั้ง',1,180,'book'],
+  rel0:['sup','ตู้ของวิเศษ','เริ่มเกมพร้อมของวิเศษสุ่ม 1 ชิ้น',1,150,'gem'],
+  coin0:['sup','เงินทุนเริ่มต้น','เริ่มรอบพร้อมเหรียญ +4',6,12,'gem',1],
+  coinm:['sup','แม่เหล็กดูดเหรียญ','จบด่านได้เหรียญเพิ่ม 1',4,22,'gem',1],
+  disc:['sup','บัตรสมาชิก','ร้านค้าลดราคา 5%',5,16,'gem',1],
+  salv:['sup','เครื่องเก็บกู้','ได้เศษมิติเพิ่ม 10%',10,16,'gem',1],
+};
+for(const k in META)delete META[k];
+for(const k in BUP){const u=BUP[k];META[k]={cat:u[0],n:u[1],d:u[2],m:u[3],c:u[4],i:u[5],t:u[6]}}
+for(const k in POWERS)META['h_'+k]={cat:'hero',pw:k,n:POWERS[k].n,d:'',m:10,c:10,i:'star'};
+const BKEY=Object.keys(BUP),bCost=(k,l)=>META[k].c*(l+1),bSpent=()=>Object.keys(SV.meta).reduce((a,k)=>{if(META[k])for(let i=0;i<Math.min(SV.meta[k],META[k].m);i++)a+=bCost(k,i);return a},0);
+for(const k in SV.meta)if(META[k])SV.meta[k]=clamp(Math.floor(+SV.meta[k]||0),0,META[k].m);
+// ออนไลน์: ส่งระดับฐานของแต่ละคนให้หัวหน้าห้องเป็นตัวอักษรสั้น ๆ แล้วใช้ของใครของมัน
+const packBase=pw=>BKEY.map(k=>(SV.meta[k]||0).toString(36)).join('')+(SV.meta['h_'+pw]||0).toString(36);
+const openBase=(s,pw)=>{const o={};if(typeof s!=='string'||s.length!==BKEY.length+1)return o;[...BKEY,'h_'+pw].forEach((k,i)=>{const v=parseInt(s[i],36);if(META[k]&&v>0)o[k]=Math.min(v,META[k].m)});return o};
+const HL=p=>p&&p.h?M('h_'+p.h.power):0;
+
+{const H0=moreHit;moreHit=function(e,d,a,cr,o){d=H0(e,d,a,cr,o);const p=plOf(a);if(d==null||!p)return d;
+  if(e.boss||e.k==='capt'||e.k==='evil')d*=1+.05*M('boss');if(e.hp>=e.max)d*=1+.1*M('first');else if(e.hp<e.max*.3)d*=1+.08*M('exec');
+  if((G.bt||0)<8)d*=1+.06*M('rush');if(o.ult)d*=(1+.06*M('ultd'))*(HL(p)>=10?1.2:1);
+  if(M('burnp')&&Math.random()<.03*M('burnp')*(o.pc==null?1:o.pc)){e.burn=2.5;e.bd=Math.max(e.bd||0,5*mult(p))}return d};
+const R0=moreHurt;moreHurt=function(p,d){d=R0(p,d)*(1-.02*M('arm'));const k=M('wwave');if(k&&!(p.wv>G.t)){p.wv=G.t+5;after(.01,()=>{const R=130+30*k;fx({k:'ring',x:p.x,y:p.y-20,r:R,col:'#8fd0ff',d:.4});G.es=G.es.filter(s=>s.rail||Math.hypot(s.x-p.x,s.y-p.y+26)>R);for(const e of G.en)if(!e.dead&&!(e.spawn>0)&&dist(e,p)<R+e.r)hitE(e,(8+6*k)*mult(p),p,{pc:.1,kb:380,ang:Math.atan2(e.y-p.y,e.x-p.x)})})}return d};
+const L0=moreKill;moreKill=function(e,a){L0(e,a);const p=plOf(a);if(p)as(p.i,()=>{if(M('leech'))p.hp=Math.min(p.max,p.hp+.4*M('leech'))})};
+const S0=skill0;skill0=function(a,ec){S0(a,ec);if(ec||!plOf(a)||!M('free')||Math.random()>=.04*M('free'))return;after(.05,()=>{a.scd=Math.min(a.scd,.25);text(a.x,a.y-130,'ใช้ได้อีก!','#9dffb0',30)})};
+const U0=ultimate0;ultimate0=function(a){U0(a);if(!plOf(a)||!M('wult'))return;const h=3*M('wult');for(const p of G.pl)if(!p.down&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+h);text(p.x,p.y-112,'+'+h,'#7dff9a',26)}};
+const D0=moreDash;moreDash=function(p){D0(p);const k=M('wmine');if(!k||p.mn>G.t)return;p.mn=G.t+.9;const x=p.x,y=p.y;fx({k:'ring',x,y:y-6,r:26,col:'#ffb03a',d:.65});after(.7,()=>{blast(x,y,105*area(),(14+9*k)*mult(p),p,{pc:.2,kb:160,col:'#ffb03a'});sfx('boom')})};
+const every=(p,k,T,dt)=>{p[k]=(p[k]==null?T*.5:p[k])-dt;if(p[k]>0)return false;p[k]=T;return true};
+const I0=isanUpdate;isanUpdate=function(dt){I0(dt);G.bt=(G.bt||0)+dt;for(const p of G.pl){if(p.down)continue;as(p.i,()=>{
+  if(!p.bi){p.bi=1;if(M('ult0')&&run.world===0&&run.node===0&&!run.loop&&!(run.u0||{})[p.i]){run.u0={...run.u0,[p.i]:1};p.ult=Math.min(100,p.ult+15*M('ult0'))}
+    const k=M('wopen');if(k)for(let i=0;i<2*k;i++)after(1+i*.14,()=>{const e=pick(live());if(!e)return;const x=e.x+rand(-24,24),y=e.y+rand(-24,24);fx({k:'met',x,y,d:.35});after(.33,()=>{blast(x,y,90*area(),20*mult(p),p,{pc:.15,kb:80,col:'#ff8a3a'});shake(2)})})}
+  if(M('last')&&!p.lh&&p.hp>0&&p.hp<p.max*.25){p.lh=1;const h=p.max*.08*M('last');p.hp+=h;p.inv=Math.max(p.inv,.8);text(p.x,p.y-130,'ใจสู้! +'+Math.round(h),'#7dff9a',32);fx({k:'ring',x:p.x,y:p.y-26,r:90,col:'#7dff9a',d:.4});sfx('pick')}
+  if(G.clear||G.done||!G.en.length)return;
+  if(M('regen')&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+.15*M('regen')*dt);
+  if(M('wmed')&&p.hp<p.max&&every(p,'b1',18,dt)){const h=2*M('wmed');p.hp=Math.min(p.max,p.hp+h);text(p.x,p.y-112,'+'+h,'#7dff9a',26)}
+  let k=M('wgun');if(k&&every(p,'b2',1.1,dt)){const e=near(p.x,p.y,560);if(e){const x=p.x-16*p.face,y=p.y-70,g=Math.atan2(e.y-24-y,e.x-x);G.shots.push({x,y,vx:Math.cos(g)*820,vy:Math.sin(g)*820,r:6,d:(5+2.5*k)*mult(p),life:.8,a:p,hit:new Set(),pc:.2,k:'bul',col:'#ffd98a'})}}
+  k=M('wzap');if(k&&every(p,'b3',7,dt)){const e=near(p.x,p.y,700);if(e)strike(e,(20+9*k)*mult(p),p,{pc:.2,stun:.2})}
+  k=M('wsat');if(k&&every(p,'b4',14,dt)){const e=live().sort((a,b)=>b.hp-a.hp)[0];if(e){const x=e.x,y=e.y;fx({k:'ring',x,y:y-8,r:80,col:'#ffe27a',d:.5});after(.5,()=>{fx({k:'pillar',x,y,r:80,d:.6,col:'#ffe27a'});blast(x,y,100*area(),(45+22*k)*mult(p),p,{pc:.2,col:'#ffe27a'});shake(6);sfx('boom')})}}
+  k=M('wfrz');if(k&&every(p,'b5',15,dt)){const S=new Set();for(let i=0;i<k;i++){const e=near(p.x,p.y,520,S);if(!e)break;S.add(e);if(e.boss||e.k==='capt')e.slow=Math.max(e.slow||0,1.5);else e.stun=Math.max(e.stun||0,1.2);fx({k:'ring',x:e.x,y:e.y-16,r:40,col:'#8fe0ff',d:.45});hitE(e,10*mult(p),p,{pc:0})}sfx('zap')}
+})}}}
+
+// ---- หน้าจอฐาน
+let bTab='atk',bAsk=0;
+const bBtn=(k,l,c)=>l<META[k].m?`<button data-k="${k}" ${SV.shards<c?'disabled':''}>${c}</button>`:'<i class="mx">เต็ม</i>',pips=(l,m)=>`<div class="pip">${Array.from({length:m},(_,i)=>`<s class="${i<l?'on':''}"></s>`).join('')}</div>`;
+base=function(){const all=Object.keys(META).filter(k=>META[k].cat!=='hero'||SV.roster.some(h=>h.power===META[k].pw)),got=all.reduce((a,k)=>a+Math.min(META[k].m,M(k)),0),tot=all.reduce((a,k)=>a+META[k].m,0),can=t=>all.some(k=>META[k].cat===t&&M(k)<META[k].m&&SV.shards>=bCost(k,M(k))),C=BCAT.find(c=>c[0]===bTab);
+  let body;if(bTab==='hero'){const seen=new Set();body=SV.roster.map((h,i)=>{const k='h_'+h.power;if(!META[k]||seen.has(k))return'';seen.add(k);const l=M(k);return`<div class="bt hr"><canvas width="86" height="86" data-h="${i}"></canvas><div><b>${esc(h.name)}</b>${pips(l,10)}<span>${l?`ดาเมจ +${3*l}% เลือด +${2*l}%`:'ยังไม่ได้ฝึก'}</span></div>${bBtn(k,l,bCost(k,l))}</div>`}).join('')}
+  else body=all.filter(k=>META[k].cat===bTab).map(k=>{const m=META[k],l=M(k);return`<div class="bt" style="--c:${C[2]}">${svg(m.i)}<div><b>${m.n}</b>${pips(l,m.m)}<span>${m.d}</span></div>${bBtn(k,l,bCost(k,l))}</div>`}).join('');
+  const note=bTab==='hero'?'ทุกขั้น ดาเมจ +3% เลือด +2%  ขั้น 5 สกิล E กับ R พร้อมเร็วขึ้น 10%  ขั้น 10 ท่าไม้ตายแรงขึ้น 20%':bTab==='sup'?'เล่นออนไลน์: เหรียญ ร้านค้า และเศษมิติ ใช้ระดับของหัวหน้าห้อง':'ผลทุกอย่างนับต่อขั้น และอยู่ถาวรทุกรอบ';
+  overlay(`<div class="bh"><h2>ฐานบัญชาการ</h2><p><b>${SV.shards}</b> เศษมิติ</p><small>อัปแล้ว ${got} จาก ${tot} ขั้น</small></div><div class="bts">${BCAT.map(c=>`<button data-t="${c[0]}" class="${c[0]===bTab?'on':''}">${c[1]}${can(c[0])?'<u></u>':''}</button>`).join('')}</div><div class="bg ${bTab==='hero'?'h':''}">${body}</div><p class="bn">${note}</p><div class="row"><button class="dim" id="rf" ${bSpent()?'':'disabled'}>${bAsk?`ยืนยัน คืน ${bSpent()} เศษมิติ`:'รีเซ็ตและคืนเศษมิติ'}</button><button class="dim" id="home">กลับ</button></div>`);
+  portraits();ui.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{bTab=b.dataset.t;bAsk=0;base()});
+  ui.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=bCost(k,M(k));if(SV.shards<c||M(k)>=META[k].m)return;SV.shards-=c;SV.meta[k]=M(k)+1;bAsk=0;save();sfx('pick');base()});
+  $('#rf').onclick=()=>{if(!bAsk){bAsk=1;return base()}SV.shards+=bSpent();for(const k in META)delete SV.meta[k];bAsk=0;save();sfx('pick');base()};$('#home').onclick=()=>{bAsk=0;title()}};
+
+</script>
+<script>
 // ห้องออนไลน์เวอร์ชันเว็บ: ลองต่อเครื่องถึงเครื่อง (WebRTC) ก่อน ถ้าเน็ตไม่ยอมจะสลับไปส่งผ่านตัวกลาง (MQTT ผ่าน WebSocket) เอง
 // รหัสห้องไม่ผูกกับเวอร์ชันแล้ว แต่จะเทียบ VER ตอนจับมือกัน  เพิ่ม VER ทุกครั้งที่รูปแบบข้อมูลเปลี่ยน
-const PID='drfour-ptt-',VER=13,PKEYS=['s','m','u','h'];
+const PID='drfour-ptt-',VER=14,PKEYS=['s','m','u','h'];
 const RELAYS=window.DRF_RELAY||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io/mqtt'];
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]};
 // ตัวส่งต่อแบบเล็กที่สุด: MQTT 3.1.1 QoS 0
@@ -3649,7 +3760,7 @@ Object.assign(NET,{on:false,host:false,cl:false,me:0,room:null,state:'wait',R:{}
     NET.swap();NET.host=true;NET.me=0;NET.slots=[];NET.inp={};NET.ph='wait';NET.hero=SV.sel[0]<SV.roster.length?SV.sel[0]:0;NET.subHost();NET.wait()},
   async join(code,host){audio();NET.jo=1;if(!nick)nick='เพื่อน';NET.busy('กำลังเข้าห้อง...');if(NET.web)ui.querySelector('h2').insertAdjacentHTML('afterend','<p>ปกติไม่กี่วินาที ถ้าเน็ตต่อตรงไม่ได้จะสลับทางให้เอง อาจนานถึง 20 วินาที</p>');const t=NET.tok={};try{await NET.open(code)}catch(e){if(NET.tok===t)NET.fail(e);return}if(NET.tok!==t)return NET.close();
     NET.swap();NET.cl=true;NET.hp=host;NET.hero=SV.sel[0]<SV.roster.length?SV.sel[0]:0;NET.snaps=[];NET.off=null;NET.evs=-1;NET.lastEp=-1;NET.meta=null;NET.scr=null;NET.seen0=performance.now();NET.cnt={s:0,d:0,u:0,f:0,w:0};NET.iq=0;NET.hist=[];NET.paid=0;NET.subClient();NET.wait();if(NET.viaRelay)say('เข้าห้องแล้ว','เน็ตนี้ต่อตรงไม่ได้ เลยส่งผ่านตัวกลาง อาจหน่วงกว่าเพื่อนนิดหน่อย',6000)},
-  shareMe(){const h=NET.r0[NET.hero]||NET.r0[0];NET.R.m.presence({g:{n:nick,h:packHero(h),r:NET.rdy?1:0}}).catch(()=>{})},
+  shareMe(){const h=NET.r0[NET.hero]||NET.r0[0];NET.R.m.presence({g:{n:nick,h:packHero(h),r:NET.rdy?1:0,b:packBase(h.power)}}).catch(()=>{})},
   // ห้องรอ
   wait(){NET.view=NET.wait;if(NET.host){NET.ph='wait';run=null;G.mode='title';SV.roster=NET.r0;NET.pubMeta(true);NET.scrOut()}else NET.shareMe();
     const list=NET.host?[{n:nick,h:NET.r0[NET.hero],me:1,r:1},...NET.guests().map(g=>({n:g.n,h:g.h,r:g.r}))]:(NET.meta&&NET.meta.w||[]).map(w=>({n:w.n,h:w.h,r:w.r,me:w.me}));
@@ -3663,7 +3774,7 @@ Object.assign(NET,{on:false,host:false,cl:false,me:0,room:null,state:'wait',R:{}
     if(NET.on){SV.roster=NET.r0;SV.run=NET.run0;NET.on=NET.host=NET.cl=false;NET.me=0;run=null;G.floorW=-1;document.body.classList.remove('net')}NET.rdy=false;NET.view=null;NET.meta=null;NET.scr=null},
   lost(t){title();overlay(`<h2>หลุดจากห้อง</h2><p>${t}</p><button id="ok">ตกลง</button>`);$('#ok').onclick=NET.lobby},
   // ---------- ฝั่งหัวหน้าห้อง ----------
-  guests(){return NET.R.m?NET.R.m.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.g).slice(0,NMAX-1).map(p=>({id:p.peer,n:str(p.presence.g.n,12)||'เพื่อน',h:openHero(p.presence.g.h)||NET.r0[0],r:!!p.presence.g.r,v:p.presence.v,a:p.presence.a})):[]},
+  guests(){return NET.R.m?NET.R.m.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.g).slice(0,NMAX-1).map(p=>({id:p.peer,n:str(p.presence.g.n,12)||'เพื่อน',h:openHero(p.presence.g.h)||NET.r0[0],r:!!p.presence.g.r,mt:openBase(p.presence.g.b,(openHero(p.presence.g.h)||NET.r0[0]).power),v:p.presence.v,a:p.presence.a})):[]},
   subHost(){let key='';NET.subs=[NET.R.m.onPeers(()=>{const L=NET.guests(),k=JSON.stringify(L.map(g=>[g.id,g.n,g.h,g.r]));if(NET.ph==='wait'&&k!==key){key=k;NET.wait()}if(NET.ph==='play'){for(const s of NET.slots)s.here=L.some(g=>g.id===s.id);NET.heard(L);NET.lob()}},()=>{}),
       NET.R.s.onPeers(ch=>{for(const p of ch.peers)if(!p.sameTab&&Array.isArray(p.presence.i)){const a=p.presence.i,o=NET.inp[p.peer]||(NET.inp[p.peer]={c:null,s:0,d:0,u:0});const c={q:num(a[0],0,1e9)|0,mx:num(a[1],-1,1,0),my:num(a[2],-1,1,0),aim:num(a[3],-7,7,0),at:!!a[4],s:num(a[5],0,1e9)|0,d:num(a[6],0,1e9)|0,u:num(a[7],0,1e9)|0,f:num(a[8],0,1e9)|0,w:num(a[9],0,1e9)|0};if(!o.c){o.w=c.w;o.s=c.s;o.d=c.d;o.u=c.u;o.f=c.f}o.c=c;o.t=performance.now()}},()=>{})];NET.lob()},
   lob(){NET.room.presence({host:{c:NET.code,n:nick,k:1+(NET.ph==='play'?NET.slots.filter(s=>s.here).length:NET.guests().length),p:NET.ph==='play'?1:0}}).catch(()=>{})},
@@ -3671,7 +3782,7 @@ Object.assign(NET,{on:false,host:false,cl:false,me:0,room:null,state:'wait',R:{}
   // เรียกตอนเข้าด่านใหม่: รับคนที่เพิ่งเข้ามา และตัดคนที่ออกไป
   enter(){NET.ep=(NET.ep+1)%64;const L=NET.guests(),cut=i=>{for(const k of['heroes','hp','ult','own','evo','blk','vd','pws','rl'])if(Array.isArray(run[k]))run[k].splice(i,1);if(run.evoNew!=null)run.evoNew=run.evoNew===i?null:run.evoNew>i?run.evoNew-1:run.evoNew};
     for(let i=NET.slots.length-1;i>=0;i--)if(!L.some(g=>g.id===NET.slots[i].id)){NET.slots.splice(i,1);cut(i+1)}
-    for(const g of L)if(!NET.slots.some(s=>s.id===g.id)&&NET.slots.length<NMAX-1){NET.slots.push({...g,here:true});SV.roster.push(g.h);const i=NET.slots.length;run.heroes[i]=SV.roster.length-1;run.hp[i]=null;run.ult[i]=0;run.own[i]=g.h.power==='god'?1:0;if(run.pws){const T=run.pws.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),q=Math.round(T.reduce((a,b)=>a+b,0)/Math.max(1,T.length));run.pws[i]={};run.rl[i]=1+M('roll');as(i,()=>{for(let j=0;j<q;j++){const k=offer(1,1)[0];if(k)gain(k,true)}})}say(g.n,'เข้ามาช่วยแล้ว')}NET.lob()},
+    for(const g of L)if(!NET.slots.some(s=>s.id===g.id)&&NET.slots.length<NMAX-1){NET.slots.push({...g,here:true});SV.roster.push(g.h);const i=NET.slots.length;run.heroes[i]=SV.roster.length-1;run.hp[i]=null;run.ult[i]=0;run.own[i]=g.h.power==='god'?1:0;if(run.pws){const T=run.pws.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),q=Math.round(T.reduce((a,b)=>a+b,0)/Math.max(1,T.length));run.pws[i]={};(run.mt=run.mt||[{}])[i]=g.mt||{};run.rl[i]=as(i,()=>1+M('roll'));as(i,()=>{for(let j=0;j<q;j++){const k=offer(1,1)[0];if(k)gain(k,true)}})}say(g.n,'เข้ามาช่วยแล้ว')}NET.lob()},
   input(p){const s=NET.slots[p.i-1],o=s&&NET.inp[s.id],z={mx:0,my:0,aim:p.aim,at:false};if(!o||!o.c||!s.here||performance.now()-o.t>2500)return z;const c=o.c,r={mx:c.mx,my:c.my,aim:c.aim,at:c.at,sk:c.s!==o.s,da:c.d!==o.d,ul:c.u!==o.u,w:c.w!==o.w};o.w=c.w;if(c.f!==o.f)hit.add('KeyF');o.s=c.s;o.d=c.d;o.u=c.u;o.f=c.f;p.ack=c.q;return r},
   ref(o){if(!o||typeof o!=='object')return null;let i=G.pl.indexOf(o);if(i>=0)return'p'+i;i=G.allies.indexOf(o);if(i>=0)return'a'+i;if(o.id&&(o.k in ET||o.boss))return'e'+o.id;return isFinite(o.x)?[Math.round(o.x),Math.round(o.y)]:null},
   href(h){if(h===CAPT)return'c0';let i=SV.roster.indexOf(h);if(i>=0)return'r'+i;i=G.pl.findIndex(p=>p.h===h||p.vh===h);if(i>=0)return'p'+i;return!h?null:h.evil?'v'+h.ri:STEAL[h.power]?'k'+Object.keys(STEAL).indexOf(h.power):null},
@@ -3775,7 +3886,7 @@ Object.assign(NET,{pn:0,
   here(i){return i===0||!!(NET.slots[i-1]&&NET.slots[i-1].here)},
   // ===== เลือกแยกคน (เครื่องหัวหน้าห้องเป็นคนเก็บคิว) =====
   indiv(steps,done){NET.iv={done,end:secs()+PICK_T,P:run.heroes.map(()=>({q:steps.map(s=>({...s})),cur:null}))};G.mode='menu';NET.us=null;for(let i=0;i<run.heroes.length;i++)NET.adv(i);NET.ivSync()},
-  build(s,i){return as(i,()=>{const three=3+n('luck');
+  build(s,i){return as(i,()=>{const three=Math.min(5,3+n('luck')+M('pick'));
     if(s.t==='pw'){const L=offer(three,s.min||1,!!s.deal);return L.length?{...s,L}:null}
     if(s.t==='rel'){const L=Object.keys(RELIC).filter(k=>!n(k)).sort(()=>Math.random()-.5).slice(0,three);return L.length?{...s,L}:NET.build({t:'pw',min:2},i)}
     if(s.t==='forge'){const L=Object.keys(run.pw).filter(k=>!UPS[k].x&&!UPS[k].t&&!UPS[k].need&&UPS[k].m>1&&n(k)<=UPS[k].m).sort(()=>Math.random()-.5).slice(0,3);return L.length?{...s,L}:NET.build({t:'pw',min:1},i)}
