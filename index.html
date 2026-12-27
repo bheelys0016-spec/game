@@ -4940,7 +4940,8 @@ const godFinale=()=>{winPay();SV.st.god=(SV.st.god||0)+1;achCheck();save();toast
 {const W0=win;win=function(){const g=inGod();W0();const h=ui.querySelector('h2'),p=ui.querySelector('p');if(!g){const b=$('#more');if(b&&run&&!run.loop)b.textContent='ไปต่อ: บทพระเจ้า'}if(!g||!h)return;h.textContent='พระเจ้าล้มลงแล้ว';if(p)p.innerHTML=`ฝ่ากฎครบสามสิบข้อ เขาวางมงกุฎไว้บนบัลลังก์ แล้วเดินออกมากับพวกเรา<br>ใช้เวลา ${tm(run.time)} กำจัดศัตรู ${run.kills} ตัว`;const b=$('#more');if(b)b.textContent='สู้ต่อแบบไม่มีจบ'}}
 // ==== เมนูบทพระเจ้า ====
 // ปุ่มโผล่เมื่อชนะ Dr.โฟร์ด่าน 20 แล้วอย่างน้อยหนึ่งครั้ง
-const godOpen=()=>SV.wins>0;
+// หรือเคยผ่านด่านในบทพระเจ้ามาแล้ว (เช่น เล่นกับเพื่อนในห้อง) จะได้ไม่หายไปเอง
+const godOpen=()=>SV.wins>0||(SV.st.p10||0)>0||(SV.st.god||0)>0||Object.keys(SV.st).some(k=>/^o_(g\d+|b[1-5f])$/.test(k)&&SV.st[k]>0);
 function godPlay(i){HSM=i;const keep=SV.run;startRun([clamp(SV.sel[0]|0,0,SV.roster.length-1)]);SV.run=keep;save()}
 function godMenu(){run=null;GODM=0;G.mode='title';const N=GRM,S=N.reduce((a,k)=>a+(SV.st['o_'+k]||0),0),cell=(k,no)=>{const s=SV.st['o_'+k]||0,sn=SV.seen['hs_'+k],on=gdOpen(no-21),b=HS[k].boss;return`<button data-k="${k}" ${on?'':'disabled'}><em>${no}</em><div><b>${sn?HS[k].n:on?'ด่านต่อไป':'ยังไม่เคยเจอ'}</b><span>${b?s?'บอส ผ่านแล้ว':'บอส':on?'<i>'+'★'.repeat(s)+'<u>'+'★'.repeat(3-s)+'</u></i>':'ด่านปกติ'}</span></div></button>`};
   overlay(`<h2>บทพระเจ้า</h2><p>ด่าน 21 ถึง 50 หลังไพรม์ตั้งตนเป็นพระเจ้า   มีบัญญัติและปีกศรัทธาเฉพาะบทนี้ ได้แล้ว ${S} จาก 72 ดาว</p><div class="hsg gdg">${GSQ.map((r,w)=>r.map((k,j)=>cell(k,21+w*5+j)).join('')).join('')}</div><div class="row"><button class="go" id="gst">เริ่มตั้งแต่ด่าน 21</button><button id="gon">เล่นออนไลน์กับเพื่อน</button><button class="dim" id="home">กลับ</button></div>`);
@@ -5959,14 +5960,17 @@ const R0=recruit;recruit=function(){if(!capNow())return R0();const T=run.team;ru
 const S0=swapIn;swapIn=function(){if(!capNow())S0()};
 const G0=gdGo;gdGo=function(i){if(i>=10){const on=()=>{const s=SV.sel;SV.sel=[f4Sel(),s[1]];f4G=1;try{G0(i)}finally{SV.sel=s;f4G=0}},go=()=>{on();f4Give(SV.gup)},
   // เลือกอัป 5 ครั้งก่อนเข้าด่าน แล้วพลังชุดนี้ติดตัวไปทุกด่านตั้งแต่ 31
-  lv=()=>{if(SV.gup)return go();on();G.cut=null;G.stop=0;toastEl.hidden=true;G.mode='menu';run.four=0;const b={...run.pw};f4Lv(()=>{SV.gup=f4Dif(b);save();go()})};return SV.gsel==null?f4Pick(k=>{SV.gsel=k;SV.gup=null;save();lv()}):lv()}const s=SV.sel;SV.sel=[0,s[1]];f4Force=f4G=1;try{G0(i)}finally{SV.sel=s;f4Force=f4G=0}};
+  // แล้วได้เพิ่มอีกด่านละ 1 ครั้ง ข้ามไปด่านไหนก็ได้ครบเท่าคนที่เล่นไล่มา
+  lv=()=>{const N=f4Need(i);if(N<1)return go();on();if(SV.gup)f4Give(SV.gup);G.cut=null;G.stop=0;toastEl.hidden=true;G.mode='menu';run.four=0;const b={...run.pw};f4Lv(()=>{const o={...(SV.gup||{})},d=f4Dif(b);for(const k in d)o[k]=(o[k]||0)+d[k];SV.gup=o;SV.gpn=F4N+i-10;save();go()},1,N)};return SV.gsel==null?f4Pick(k=>{SV.gsel=k;SV.gup=SV.gpn=null;save();lv()}):lv()}const s=SV.sel;SV.sel=[0,s[1]];f4Force=f4G=1;try{G0(i)}finally{SV.sel=s;f4Force=f4G=0}};
 const GP0=godPlay;godPlay=function(i){const j=GAL.indexOf(HSK[i]);return f4G||j<0?GP0(i):gdGo(j)};
-const PP0=powerPick;powerPick=function(m,d,x){PP0(m,d,x);const h=f4T&&!NET.on&&$('#roll')&&ui.querySelector('h2');if(h)h.textContent=f4T};
+const PP0=powerPick;powerPick=function(m,d,x){PP0(m,d,x);const h=f4T&&!NET.on&&$('#roll')&&ui.querySelector('h2');if(h){h.textContent=f4T;if(f4R){const b=document.createElement('button');b.className='dim';b.id='frnd';b.textContent='สุ่มที่เหลือให้';b.onclick=f4R;$('#roll').after(b)}}};
 const Q0=startRun;startRun=function(h){return Q0(f4Force?h.map(()=>-1):h)};
 const O0=gameOver;gameOver=function(){const g=run&&!run.solo&&!run.bp&&!run.fg&&inGod();O0();const b=g&&$('#again');if(b){b.textContent='เริ่มใหม่จากด่าน 21';b.onclick=()=>{NET.over=0;GODM=1;startRun(run.heroes.map((x,i)=>x===-1?f4Def(i):x))}}}}
 let f4Force=0,f4G=0,f4T='';const F4N=5,f4Dif=b=>{const o={};for(const k in run.pw){const d=run.pw[k]-(b[k]||0);if(d>0)o[k]=d}return o};
-function f4Lv(done,i=1){if(i>F4N){f4T='';return done()}f4T=`อัปพลังให้ ${G.pl.length>1?'ทีม':SV.roster[run.heroes[0]].name}  ครั้งที่ ${i} จาก ${F4N}`;G.mode='menu';powerPick(2,()=>f4Lv(done,i+1))}
+let f4R=null;const f4Need=i=>F4N+i-10-(SV.gup?SV.gpn==null?Object.values(SV.gup).reduce((a,b)=>a+b,0):SV.gpn:0);
+function f4Lv(done,i=1,N=F4N){if(i>N){f4T='';f4R=null;return done()}f4T=`อัปพลังให้ ${G.pl.length>1?'ทีม':SV.roster[run.heroes[0]].name}${N>1?`  ครั้งที่ ${i} จาก ${N}`:''}`;f4R=i<N?()=>{for(let j=i;j<=N;j++){const q=offer(1,2)[0];if(q)gain(q,true)}sfx('win');f4Lv(done,N+1,N)}:null;G.mode='menu';powerPick(2,()=>f4Lv(done,i+1,N))}
 function f4Give(o){if(!run||!o)return;for(const k in o)for(let j=0;j<o[k];j++){if(UPS[k]&&n(k)<UPS[k].m)gain(k,true);else{const q=offer(1,2)[0];if(q)gain(q,true)}}run.hp=run.hp.map(()=>null);G.pl=G.pl.map((p,i)=>Object.assign(makePlayer(i,run.heroes[i]),{x:p.x,y:p.y}))}
+const f4Pw=()=>Array.from({length:F4N},(_,i)=>({t:'pw',min:2,title:`อัปพลังฮีโร่ใหม่ ครั้งที่ ${i+1} จาก ${F4N}`}));
 const f4Sel=()=>clamp(SV.gsel==null?SV.sel[0]|0:SV.gsel|0,0,SV.roster.length-1);
 // ==== คุก: กรงลอยรอบลาน ====
 const JP=[[250,150],[480,95],[1120,95],[1350,150],[1510,380],[90,380],[1500,700],[100,700],[300,960],[1300,960],[800,985]];
@@ -5985,12 +5989,15 @@ const f4List=i=>{const B=SV.roster.map((_,k)=>k).filter(k=>!isF4(k)&&k<(NET.on?N
 const heroCards=(L,on=-9)=>`<div class="team">${L.map(k=>{const h=SV.roster[k];return`<button class="hero ${k===on?'on':''}" data-i="${k}"><canvas width="110" height="105" data-h="${k}"></canvas><span>${esc(h.name)}</span><small>${POWERS[h.power].n}</small></button>`}).join('')}</div>`;
 // หน้าเลือกฮีโร่หลังออกจากคุก (เครื่องเดียว)
 function f4Pick(done,o={}){let k=o.on==null?f4Sel():o.on;const draw=()=>{const P=POWERS[SV.roster[k].power];overlay(`<h2>${o.t||'เลือกฮีโร่ไปด่าน 31'}</h2><p>${o.d||'โฟร์เปิดทางให้แล้ว ใครจะเป็นคนเดินต่อ   เลือกแล้วได้อัปพลังต่ออีก 5 ครั้ง'}</p>${heroCards(f4List(o.i||0),k)}<p style="text-align:center">${P.n}: ${P.d}</p><div class="row"><button class="go" id="fok">ไปต่อ</button>${o.back?'<button class="dim" id="home">กลับ</button>':''}</div>`);portraits();ui.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{k=+b.dataset.i;sfx('pick');draw()});$('#fok').onclick=()=>{sfx('win');done(k)};if($('#home'))$('#home').onclick=o.back};draw()}
-{const R0=reward;reward=function(b,f){if(!run||!run.pk||run.bp)return R0(b,f);run.pk=0;const go=()=>{run.team=f4Team();save();R0(b,f)};if(NET.on){NET.indiv([{t:'hero'},...Array.from({length:F4N},(_,i)=>({t:'pw',min:2,title:`อัปพลังฮีโร่ใหม่ ครั้งที่ ${i+1} จาก ${F4N}`}))],go);if(NET.iv){NET.iv.end=secs()+100;NET.ivSync()}return}const N=run.heroes.length,st=i=>i>=N?(()=>{const b={...run.pw};f4Lv(()=>{SV.gup=f4Dif(b);save();go()})})():f4Pick(k=>{f4Set(i,k);if(!i){SV.gsel=k;save()}st(i+1)},{i,on:run.heroes[i],t:N>1?`ผู้เล่น ${i+1} เลือกฮีโร่ไปด่าน 31`:null});G.mode='menu';st(0)};
-const B0=bpOver;bpOver=function(s){const j=s&&gcv()===1;if(j){SV.gsel=null;SV.gup=null;save()}B0(s);const b=j&&$('#gnx'),p=ui.querySelector('p');if(b){b.textContent='เลือกฮีโร่ไปด่าน 31';p.insertAdjacentHTML('afterend','<p style="color:#ffe2a0">เพื่อนทุกคนเป็นอิสระแล้ว เล่นโฟร์ร่างดีได้แล้วในโหมดธรรมดา แต่เรียกเขามาช่วยไม่ได้อีก</p>')}}}
+{const R0=reward;reward=function(b,f){
+  // เล่นค้างเลยคุกมาตั้งแต่ก่อนมีระบบนี้: เติม 5 ครั้งให้ตอนจบด่านถัดไป
+  if(run&&!run.pk&&!run.bp&&!run.solo&&run.fre&&!run.n5&&inGod()&&run.type!=='old'){run.n5=1;const go=()=>{save();R0(b,f)};if(!NET.on){G.mode='menu';return f4Lv(go)}NET.indiv(f4Pw(),go);if(NET.iv){NET.iv.end=secs()+100;NET.ivSync()}return}
+  if(!run||!run.pk||run.bp)return R0(b,f);run.pk=0;run.n5=1;const go=()=>{run.team=f4Team();save();R0(b,f)};if(NET.on){NET.indiv([{t:'hero'},...f4Pw()],go);if(NET.iv){NET.iv.end=secs()+100;NET.ivSync()}return}const N=run.heroes.length,st=i=>i>=N?(()=>{const b={...run.pw};f4Lv(()=>{SV.gup=f4Dif(b);SV.gpn=F4N;save();go()})})():f4Pick(k=>{f4Set(i,k);if(!i){SV.gsel=k;save()}st(i+1)},{i,on:run.heroes[i],t:N>1?`ผู้เล่น ${i+1} เลือกฮีโร่ไปด่าน 31`:null});G.mode='menu';st(0)};
+const B0=bpOver;bpOver=function(s){const j=s&&gcv()===1;if(j){SV.gsel=null;SV.gup=SV.gpn=null;save()}B0(s);const b=j&&$('#gnx'),p=ui.querySelector('p');if(b){b.textContent='เลือกฮีโร่ไปด่าน 31';p.insertAdjacentHTML('afterend','<p style="color:#ffe2a0">เพื่อนทุกคนเป็นอิสระแล้ว เล่นโฟร์ร่างดีได้แล้วในโหมดธรรมดา แต่เรียกเขามาช่วยไม่ได้อีก</p>')}}}
 // ==== เมนูบทพระเจ้า ====
 function f4Start(){let two0=false;const draw=()=>{overlay(`<h2>บทพระเจ้า</h2><canvas id="f4c" width="300" height="230"></canvas><p>เพื่อนทุกคนถูกจับไปขังในคุกกลางฟ้า ด่าน 21 ถึง 30 มีแค่โฟร์ที่ยังออกไปตามหาได้<br>${POWERS.fgd.d}</p><div class="row"><button class="go" id="go">ออกตามหาเพื่อน</button>${TOUCH?'':`<button id="two">${two0?'เล่นคนเดียว':'เล่นสองคนเครื่องเดียว'}</button>`}<button id="diff">ระดับ: ${diff().n}</button><button class="dim" id="home">กลับ</button></div>`);const c=$('#f4c').getContext('2d');for(const x of two0?[95,205]:[150]){glow(c,x,130,100,F4C,.5);drawHero(c,FGD,x,205,{s:1.7,t:1.2,aim:-.2});for(const i of F4S){const g=.6+i*TAU/4;fourSt(c,x+Math.cos(g)*76,110+Math.sin(g)*24,11,i,1)}}
   $('#go').onclick=()=>{two=two0;GODM=1;startRun(two0?[-1,-1]:[-1])};if($('#two'))$('#two').onclick=()=>{two0=!two0;draw()};$('#diff').onclick=()=>{SV.diff=((SV.diff==null?1:SV.diff)+1)%DIFF.length;save();draw()};$('#home').onclick=godMenu};draw()}
-{const M0=godMenu;godMenu=function(){M0();$('#gst').onclick=()=>{audio();f4Start()};if(gdOpen(10)){const b=document.createElement('button');b.id='gsw';b.textContent='ฮีโร่ด่าน 31 ขึ้นไป: '+SV.roster[f4Sel()].name;b.onclick=()=>{audio();f4Pick(k=>{SV.gsel=k;SV.gup=null;save();godMenu()},{t:'ฮีโร่ด่าน 31 ขึ้นไป',d:'กดไปต่อแล้วจะได้เลือกอัปพลังใหม่ 5 ครั้งตอนเข้าด่าน',back:godMenu})};$('#gon').after(b)}}}
+{const M0=godMenu;godMenu=function(){M0();$('#gst').onclick=()=>{audio();f4Start()};if(gdOpen(10)){const b=document.createElement('button');b.id='gsw';b.textContent='ฮีโร่ด่าน 31 ขึ้นไป: '+SV.roster[f4Sel()].name;b.onclick=()=>{audio();f4Pick(k=>{SV.gsel=k;SV.gup=SV.gpn=null;save();godMenu()},{t:'ฮีโร่ด่าน 31 ขึ้นไป',d:'เปลี่ยนแล้วจะได้เลือกอัปพลังใหม่ทั้งหมดตอนเข้าด่าน (5 ครั้ง และเพิ่มอีกด่านละ 1 ครั้ง)',back:godMenu})};$('#gon').after(b)}}}
 // ==== คัตซีน ====
 Object.assign(SCN,{
 g_0:{b:'dawn',c:[['fg',640,1]],l:[['','เช้าวันหนึ่ง ดาวดวงใหม่เงียบผิดปกติ เพื่อนทุกคนหายไปพร้อมกัน'],['fg','ทุกคน...? มีใครอยู่ไหม'],['?','พวกเขาอยู่กับฉันแล้ว ในคุกที่ลอยอยู่กลางฟ้า'],['fg','คืนเพื่อนฉันมา'],['?','งั้นก็ขึ้นมาเอาเองสิ... คนเดียว'],['fg','ครั้งก่อนพวกเขาเดินมารับฉันกลับบ้าน ครั้งนี้ถึงตาฉันบ้าง']]},
@@ -6016,6 +6023,13 @@ MBG.jail=function(c,q){full(c,'#0d0b24');glow(c,640,260,620,'#4a5ac8',.45);glow(
  if(i===0){const b=clamp(q*2,0,1)*clamp((T[0][1]-q)*2.5,0,1);c.save();c.globalAlpha*=b;tx(c,{g_0:'ด่าน 21  ถึงตาฉันบ้าง',g_b:'ด่าน 30  คุกกลางฟ้า',g_d:'ดาวสี่ดวง'}[id],70,170,46,'#fff6e2','left',800);c.restore()}}}
 {const B0=book;book=function(tab=0){B0(tab);if(tab!==5||!godOpen())return;const A=[...ui.querySelectorAll('.lore')].at(-1);if(!A)return;const L=['g_0','g_b','g_d'],N=['ถึงตาฉันบ้าง','คุกกลางฟ้า','ดาวสี่ดวง'],p=document.createElement('p');p.textContent='บทพระเจ้า';const M=document.createElement('div');M.className='lore l3';M.style.gridTemplateColumns='repeat(4,1fr)';M.innerHTML=L.map((k,i)=>{const g=SV.seen['sc_'+k];return`<button data-z="${k}" ${g?'':'disabled'}><b>${g?N[i]:'ยังไม่เคยเจอ'}</b></button>`}).join('');A.after(p,M);M.querySelectorAll('button').forEach(b=>b.onclick=()=>{CD.z=scD(b.dataset.z);playCine('z',b.dataset.z)})}}
 ACH.push(['p10','ดาวสี่ดวง','ปลดปล่อยเพื่อนทุกคนจากคุกกลางฟ้า',200,s=>(s.st.p10||0)>=1]);
+
+// ==== จบด่าน 31 ขึ้นไป: บอกให้ชัดว่าได้อัปพลัง ====
+function f4Tip(i,s){const b=s&&i>=10&&i<GAL.length-1&&$('#gnx');if(!b||f4Need(i+1)<1)return;b.textContent=`อัปพลังแล้วไปด่าน ${22+i}`;const p=ui.querySelector('p');if(p)p.insertAdjacentHTML('afterend','<p style="color:#ffe2a0">ได้อัปพลัง 1 ครั้ง ติดตัวไปทุกด่านต่อจากนี้</p>')}
+{const H0=hsOver;hsOver=function(s,d){const i=run&&run.type==='god'&&!run.ch?GAL.indexOf(hkey()):-1;H0(s,d);f4Tip(i,s)};
+const B0=bpOver;bpOver=function(s){const i=gcv()*5+4;B0(s);f4Tip(i,s)};
+const T0=title;title=function(){T0();const p=document.createElement('small');p.id='ver';p.style.cssText='position:absolute;left:28px;bottom:10px;opacity:.75;font-size:14px;color:#f6e7cc;pointer-events:none';p.textContent='รุ่น '+GAMEVER;ui.append(p)}}
+const GAMEVER=91;
 
 </script>
 <script>
